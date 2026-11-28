@@ -1,0 +1,27 @@
+services:
+  fitly:
+    build: .
+    image: fitly:latest
+    container_name: fitly
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # the app. Port 8081 (health, metrics) is not published.
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      FITLY_DB_URL: jdbc:h2:file:/data/fitly
+      FITLY_DB_USER: sa
+      FITLY_DB_PASSWORD: ${FITLY_DB_PASSWORD:-}
+      FITLY_COOKIE_SECURE: ${FITLY_COOKIE_SECURE:-false}
+      FITLY_LOG_LEVEL: ${FITLY_LOG_LEVEL:-INFO}
+      FITLY_FORWARD_HEADERS: ${FITLY_FORWARD_HEADERS:-none}
+    volumes:
+      - fitly-data:/data     # the database lives here and survives restarts
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  fitly-data:
