@@ -31,8 +31,14 @@ public class SecurityHeadersFilter implements Filter {
             res.setHeader("X-Frame-Options", "DENY");
             res.setHeader("Referrer-Policy", "same-origin");
         }
-        if (req.getRequestURI().startsWith("/api/")) {
+        String uri = req.getRequestURI();
+        if (uri.startsWith("/api/")) {
             res.setHeader("Cache-Control", "no-store");
+        } else if ("/".equals(uri) || uri.endsWith(".html")) {
+            // Pages must be checked with the server on every visit. Otherwise the browser can
+            // show a cached login page to a logged-in user and skip the redirect that
+            // GuestOnlyFilter or SessionAuthFilter would send.
+            res.setHeader("Cache-Control", "no-cache");
         }
         chain.doFilter(request, response);
     }

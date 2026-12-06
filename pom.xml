@@ -13,7 +13,7 @@
 
   <groupId>com.fitly</groupId>
   <artifactId>fitly-backend</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
   <name>fitly-backend</name>
   <description>Fitly social fitness app backend</description>
 

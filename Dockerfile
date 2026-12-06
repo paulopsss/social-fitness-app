@@ -12,7 +12,7 @@ FROM eclipse-temurin:21-jre
 RUN useradd --system --uid 10001 --create-home fitly \
     && mkdir /data && chown fitly /data
 WORKDIR /app
-COPY --from=build /build/target/fitly-backend-0.1.0.jar app.jar
+COPY --from=build /build/target/fitly-backend-1.0.0.jar app.jar
 USER fitly
 ENV SPRING_PROFILES_ACTIVE=prod
 VOLUME /data

@@ -64,9 +64,9 @@ The requested evidence set is three real PRs, each with a description, teammate 
 
 | PR | Title / URL | Teammate review | CI result | Screenshot |
 |---|---|---|---|---|
-| 1 | Pending live GitHub access | Pending | Pending | Pending |
-| 2 | Pending live GitHub access | Pending | Pending | Pending |
-| 3 | Pending live GitHub access | Pending | Pending | Pending |
+| 1 | #22 ci: align workflow with GIT_WORKFLOW.md and add PR template, https://github.com/paulopsss/social-fitness-app/pull/22 | None (merged by the author) | 1 check passed | To capture |
+| 2 | Pending | Pending | Pending | Pending |
+| 3 | Pending | Pending | Pending | Pending |
 
 ## Workflow diagram
 

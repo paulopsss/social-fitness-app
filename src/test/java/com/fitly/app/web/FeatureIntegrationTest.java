@@ -118,6 +118,14 @@ class FeatureIntegrationTest {
     }
 
     @Test
+    void pagesAreRevalidatedSoCachedCopiesCannotSkipTheLoginRedirects() throws Exception {
+        mvc.perform(get("/Login_page.html")).andExpect(header().string("Cache-Control", "no-cache"));
+        mvc.perform(get("/Register_page.html")).andExpect(header().string("Cache-Control", "no-cache"));
+        mvc.perform(get("/")).andExpect(header().string("Cache-Control", "no-cache"));
+        mvc.perform(get("/app.js")).andExpect(header().doesNotExist("Cache-Control"));
+    }
+
+    @Test
     void passwordCanBeChanged() throws Exception {
         MockHttpSession s = register("pw@example.com", "Pw");
         json(put("/api/account/password"), s, "{\"currentPassword\":\"bad\",\"newPassword\":\"another99\"}")

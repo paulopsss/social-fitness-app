@@ -119,13 +119,13 @@ backup before every deploy.
 ```
 mvn -DskipTests package
 SPRING_PROFILES_ACTIVE=prod FITLY_DB_URL=jdbc:h2:file:/var/lib/fitly/fitly \
-    java -jar target/fitly-backend-0.1.0.jar
+    java -jar target/fitly-backend-1.0.0.jar
 ```
 
 Run it as a systemd service with `Restart=on-failure` and a dedicated user.
 
 ## 9. Known production limits
 
-Single instance only. No built in HTTPS (use the proxy). Notifications are in
-memory and reset on restart. H2 is fine for a small MVP; plan a move to
+Single instance only. No built in HTTPS (use the proxy). Login lockout counters are in
+memory and reset on restart (notifications are stored in the database). H2 is fine for a small MVP; plan a move to
 PostgreSQL before real growth (see `docs/MAINTENANCE.md`).

@@ -1,8 +1,26 @@
 # Fitly
 
-Fitly is a social fitness app. Users register, log workouts, set a weekly
-goal, see 30 day analytics, add friends, and share an activity feed that
-friends can like.
+Fitly is a social fitness app. Users register, log workouts, set weekly
+goals, see their progress on an analytics dashboard, add friends, and share an
+activity feed where friends give kudos and comment.
+
+**Current version: 1.0.0** (tag `v1.0.0`). See `docs/RELEASE_NOTES.md` for
+features, known issues and planned enhancements.
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| `docs/USER_GUIDE.md` | how to use every screen of the app |
+| `docs/ARCHITECTURE.md` | layers, packages, request flow, data model, security, patterns |
+| `docs/API.md` | every endpoint with request and response examples |
+| `docs/SYSTEM_TEST_RESULTS.md` | the 15 end-to-end scenarios run for v1.0.0 and their results |
+| `docs/RELEASE_NOTES.md` | v1.0.0 features, known issues, future enhancements |
+| `docs/DEPLOYMENT.md`, `docs/CONTAINERIZATION.md` | running Fitly in production and in Docker |
+| `docs/MONITORING.md`, `docs/MAINTENANCE.md` | health checks, logs, metrics, maintenance plan |
+| `docs/GIT_WORKFLOW.md` | branches, commits, pull requests and CI |
+| `docs/Fitly_Design_Patterns_SOLID.pdf`, `docs/database/` | design patterns report and ER diagram |
+| `docs/REHEARSAL_NOTES.md` | plan for the final presentation |
 
 ## Architecture overview
 
@@ -26,8 +44,7 @@ H2 database (file), schema owned by Flyway migrations
   return 401 or redirect to the login page when there is no session.
 - Schema changes live in `src/main/resources/db/migration` (Flyway). Fake data
   for development lives in `db/seed` and is not loaded in production.
-- More detail: `docs/` (design patterns report) and `docs/DEPLOYMENT.md`,
-  `docs/MONITORING.md`, `docs/MAINTENANCE.md`.
+- More detail: `docs/ARCHITECTURE.md`.
 
 ## Prerequisites
 
@@ -85,16 +102,22 @@ The H2 console is at http://localhost:8080/h2-console
 ## Running the tests
 
 ```
-mvn test          # unit and integration tests (126 tests)
+mvn test          # unit and integration tests (127 tests)
 mvn verify        # tests plus JaCoCo coverage report
 mvn checkstyle:check
 ```
 
 The coverage report is written to `target/site/jacoco/index.html`
-(about 90% instruction coverage). GitHub Actions runs the same checks on
-every pull request (`.github/workflows/ci.yml`).
+(about 94% line coverage). GitHub Actions runs the same checks on
+every pull request into `main` (`.github/workflows/ci.yml`, job `build-and-quality`).
+
+**End-to-end system tests** drive the real UI in a headless browser against
+the production build (15 scenarios). How to run them is at the end of
+`docs/SYSTEM_TEST_RESULTS.md`; the script is `scripts/e2e_system_test.py`.
 
 ## API documentation
+
+Full reference with examples: `docs/API.md`. Summary:
 
 All `/api` endpoints need a logged in session and return JSON. Errors look
 like `{"error": "message"}` with status 400 (bad input), 401 (not logged in)
@@ -140,7 +163,8 @@ src/main/resources/static     HTML, CSS and app.js
 src/main/resources/db         Flyway migrations (migration) and dev seed data (seed)
 src/test/java                 unit and integration tests
 Dockerfile, docker-compose.yml
-docs/                         deployment guide, monitoring, maintenance, design reports
+docs/                         user guide, architecture, API, test results, release notes, operations
+scripts/                      seed data generator, end-to-end system test
 ```
 
 ## Contributing
@@ -151,4 +175,4 @@ docs/                         deployment guide, monitoring, maintenance, design 
 4. Open a pull request into `main` and describe what changed and how you tested it.
 5. CI must pass and at least one teammate must review. The reviewer is not the author.
 6. Merge with squash after approval, then delete the branch.
-7. Database changes: add a new Flyway file (`V4__what_it_does.sql`). Never edit a migration that has been merged.
+7. Database changes: add a new Flyway file (the next number, `V5__what_it_does.sql`). Never edit a migration that has been merged.
