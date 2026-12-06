@@ -2,9 +2,7 @@
 
 Fitly is a social fitness app. Users register, log workouts, set a weekly
 goal, see 30 day analytics, add friends, and share an activity feed that
-friends can like. It was built by a three person team (Paxton, Paulo,
-Raymond) as an MVP: Spring Boot on the back end and plain HTML, CSS and
-JavaScript on the front end.
+friends can like.
 
 ## Architecture overview
 
