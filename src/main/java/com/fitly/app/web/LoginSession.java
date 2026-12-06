@@ -1,5 +1,6 @@
 package com.fitly.app.web;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 /**
@@ -14,8 +15,13 @@ public final class LoginSession {
     private LoginSession() {
     }
 
-    /** Marks the session as logged in for this email. */
-    public static void start(HttpSession session, String email) {
+    /**
+     * Marks the session as logged in for this email. The session id is replaced first,
+     * so an id an attacker planted before login is worthless afterwards (session fixation).
+     */
+    public static void start(HttpServletRequest request, String email) {
+        HttpSession session = request.getSession(true);
+        request.changeSessionId();
         session.setAttribute(USER_KEY, email);
     }
 

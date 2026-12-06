@@ -80,12 +80,12 @@ class WorkoutServiceTest {
 
     @Test
     void notificationObserverCreatesAMessageForTheRightUser() {
-        NotificationObserver notifications = new NotificationObserver();
-        WorkoutService service = new WorkoutService(List.of(notifications));
+        NotificationService store = org.mockito.Mockito.mock(NotificationService.class);
+        WorkoutService service = new WorkoutService(List.of(new NotificationObserver(store)));
 
         service.logWorkout("a@example.com", "Run", 30, 300, MONDAY);
 
-        assertEquals(List.of("Workout logged: Run, 30 min"), notifications.messagesFor("a@example.com"));
-        assertTrue(notifications.messagesFor("b@example.com").isEmpty());
+        org.mockito.Mockito.verify(store).notify("a@example.com", "Workout logged: Run, 30 min", "workouts");
+        org.mockito.Mockito.verifyNoMoreInteractions(store);
     }
 }

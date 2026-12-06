@@ -87,7 +87,7 @@ The H2 console is at http://localhost:8080/h2-console
 ## Running the tests
 
 ```
-mvn test          # unit and integration tests (104 tests)
+mvn test          # unit and integration tests (126 tests)
 mvn verify        # tests plus JaCoCo coverage report
 mvn checkstyle:check
 ```
@@ -110,16 +110,27 @@ or 404 (not found, or not yours).
 | POST /api/workouts | log a workout `{type, durationMinutes, calories, date, notes}` (201) |
 | PUT /api/workouts/{id} | edit your workout |
 | DELETE /api/workouts/{id} | delete your workout (204) |
-| GET /api/friends | your friends |
-| GET /api/friends/requests | requests waiting for you |
-| POST /api/friends/requests | send a request `{email}` |
-| POST /api/friends/requests/{id}/accept, /decline | answer a request |
-| GET /api/feed | your posts and your friends' posts (latest 50) |
-| POST /api/posts/{id}/like, DELETE /api/posts/{id}/like | like or unlike |
-| GET /api/goal, PUT /api/goal | weekly minutes goal `{targetMinutes}` with progress |
-| GET /api/analytics | last 30 days totals and minutes by type |
+| GET /api/friends, DELETE /api/friends/{userId} | your friends; remove a friend |
+| GET /api/users/search?q= | find people by name or email, with your relation to each |
+| GET /api/friends/requests, GET /api/friends/requests/sent | requests waiting for you; requests you sent |
+| POST /api/friends/requests | send a request `{email}`; answers `{status: SENT or ACCEPTED}` |
+| POST /api/friends/requests/{id}/accept, /decline, DELETE /api/friends/requests/{id} | answer or cancel a request |
+| GET /api/friends/leaderboard | you and your friends ranked by minutes this week |
+| GET /api/feed?scope=all\|friends\|me | posts with workout details, kudos and comments (latest 50) |
+| POST /api/posts `{content}`, DELETE /api/posts/{id} | share or delete a status update |
+| POST /api/posts/{id}/kudos, DELETE /api/posts/{id}/kudos | give or take back kudos (`/like` still works) |
+| POST /api/posts/{id}/comments `{content}`, DELETE /api/comments/{id} | comment, delete a comment |
+| GET /api/goals, PUT /api/goals/{minutes\|workouts\|calories} `{target}`, DELETE /api/goals/{type} | weekly goals of every type with progress and streak |
+| GET /api/goals/history?weeks=8 | week by week results per goal type |
+| GET /api/goal, PUT /api/goal | weekly minutes goal `{targetMinutes}` (older endpoint, still supported) |
+| GET /api/analytics?days=30 | dashboard: totals vs previous period, daily series, by type/category/weekday, streaks, social |
 | GET /api/profile, PUT /api/profile | display name and bio |
-| GET /api/notifications | recent notifications (kept in memory) |
+| PUT /api/account/password | change password `{currentPassword, newPassword}` |
+| GET /api/notifications, GET /api/notifications/unread-count, POST /api/notifications/read | stored notifications |
+
+Security: passwords need 8+ characters with a letter and a number; 5 wrong passwords lock an
+account for 15 minutes; the session id is replaced at login; the session cookie is HttpOnly,
+SameSite=Lax and never put in URLs; every response carries a Content Security Policy.
 
 Health (internal, port 8081): `GET /actuator/health`, `/actuator/metrics`.
 

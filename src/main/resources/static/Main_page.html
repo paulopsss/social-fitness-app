@@ -7,88 +7,269 @@
   <link rel="stylesheet" href="Main_page.css" />
 </head>
 <body>
-  <header class="navbar">
+  <header class="app-bar">
     <span class="brand">Fitly</span>
-    <form method="post" action="/logout">
-      <button type="submit" class="nav-login">Logout</button>
-    </form>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button role="tab" data-tab="workouts">Workouts</button>
+      <button role="tab" data-tab="feed">Feed</button>
+      <button role="tab" data-tab="friends">Friends</button>
+      <button role="tab" data-tab="goals">Goals</button>
+      <button role="tab" data-tab="analytics">Analytics</button>
+      <button role="tab" data-tab="profile">Profile</button>
+    </nav>
+    <div class="bar-actions">
+      <button type="button" class="icon-button" id="bell" aria-label="Notifications" aria-expanded="false">
+        &#128276;<span class="badge" id="badge" hidden></span>
+      </button>
+      <div class="dropdown" id="notifications" hidden>
+        <div class="row"><h3>Notifications</h3></div>
+        <div id="notification-list"></div>
+      </div>
+      <form method="post" action="/logout">
+        <button type="submit" class="small">Log out</button>
+      </form>
+    </div>
   </header>
 
-  <main class="screen">
-    <h1 id="greeting">Hello</h1>
-    <p class="subtitle" id="who"></p>
-    <p class="error" id="message" role="alert" hidden></p>
-
-    <h2>Weekly goal</h2>
-    <p id="goal-text">No goal yet. Set a target in minutes per week.</p>
-    <div class="bar" id="goal-bar" hidden><div class="bar-fill" id="goal-fill"></div></div>
-    <form id="goal-form" class="inline-form">
-      <input type="number" id="goal-minutes" min="1" max="10080" placeholder="Minutes per week" required />
-      <button type="submit" class="small">Set goal</button>
-    </form>
-
-    <h2 id="workout-heading">Log a workout</h2>
-    <form id="workout-form">
-      <div class="field">
-        <label for="type">Type</label>
-        <select id="type" required></select>
+  <main class="app">
+    <!-- ================= HOME ================= -->
+    <section id="tab-home" role="tabpanel">
+      <div class="page-head">
+        <div>
+          <h1 id="greeting">Hello</h1>
+          <p class="subtitle" id="who"></p>
+        </div>
+        <button type="button" class="primary small" data-open-log>+ Log a workout</button>
       </div>
-      <div class="field">
-        <label for="minutes">Minutes</label>
-        <input type="number" id="minutes" min="1" required />
+      <div class="tiles" id="home-tiles"></div>
+      <div class="grid two">
+        <div class="card">
+          <div class="row"><h2>This week's goals</h2><button class="link" data-goto="goals">Manage</button></div>
+          <div id="home-goals"></div>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Friends leaderboard (this week)</h2><button class="link" data-goto="friends">Friends</button></div>
+          <ol class="list" id="leaderboard"></ol>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Recent workouts</h2><button class="link" data-goto="workouts">All</button></div>
+          <ul class="list" id="home-workouts"></ul>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Latest from friends</h2><button class="link" data-goto="feed">Feed</button></div>
+          <ul class="list" id="home-feed"></ul>
+        </div>
       </div>
-      <div class="field">
-        <label for="calories">Calories (optional)</label>
-        <input type="number" id="calories" min="0" />
+    </section>
+
+    <!-- ================= WORKOUTS ================= -->
+    <section id="tab-workouts" role="tabpanel" hidden>
+      <div class="page-head"><h1>Workouts</h1></div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Log a workout</h2>
+          <form id="workout-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="type">Type</label>
+                <select id="type" required></select>
+              </div>
+              <div class="field">
+                <label for="date">Date</label>
+                <input type="date" id="date" required />
+              </div>
+              <div class="field">
+                <label for="minutes">Minutes</label>
+                <input type="number" id="minutes" min="1" max="1440" required />
+              </div>
+              <div class="field">
+                <label for="calories">Calories (optional)</label>
+                <input type="number" id="calories" min="0" max="20000" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="notes">Notes (optional)</label>
+              <input type="text" id="notes" maxlength="500" placeholder="How did it feel?" />
+            </div>
+            <button type="submit" class="primary">Log workout</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="row">
+            <h2>Your workouts</h2>
+            <select id="workout-filter" aria-label="Filter by type"><option value="">All types</option></select>
+          </div>
+          <ul class="list" id="workouts"></ul>
+        </div>
       </div>
-      <div class="field">
-        <label for="date">Date</label>
-        <input type="date" id="date" required />
+    </section>
+
+    <!-- ================= FEED ================= -->
+    <section id="tab-feed" role="tabpanel" hidden>
+      <div class="page-head">
+        <h1>Activity feed</h1>
+        <div class="segmented" id="feed-scope" role="group" aria-label="Show posts from">
+          <button type="button" data-scope="all" aria-pressed="true">Everyone</button>
+          <button type="button" data-scope="friends" aria-pressed="false">Friends</button>
+          <button type="button" data-scope="me" aria-pressed="false">Me</button>
+        </div>
       </div>
-      <div class="field">
-        <label for="notes">Notes (optional)</label>
-        <input type="text" id="notes" maxlength="500" />
+      <div class="card stack">
+        <form id="post-form">
+          <label for="post-text">Share an update</label>
+          <textarea id="post-text" maxlength="1000" placeholder="Rest day, new PR, motivation for friends..." required></textarea>
+          <button type="submit" class="primary small">Post</button>
+        </form>
       </div>
-      <button type="submit" class="primary" id="workout-submit">Log workout</button>
-      <button type="button" id="workout-cancel" hidden>Cancel edit</button>
-    </form>
-
-    <h2>Your workouts</h2>
-    <ul class="list" id="workouts"></ul>
-
-    <h2>Last 30 days</h2>
-    <ul class="list" id="analytics"></ul>
-
-    <h2>Friends</h2>
-    <form id="friend-form" class="inline-form">
-      <input type="email" id="friend-email" placeholder="Friend's email" required />
-      <button type="submit" class="small">Add</button>
-    </form>
-    <h3 class="sub">Requests for you</h3>
-    <ul class="list" id="requests"></ul>
-    <h3 class="sub">Your friends</h3>
-    <ul class="list" id="friends"></ul>
-
-    <h2>Activity feed</h2>
-    <ul class="list" id="feed"></ul>
-
-    <h2>Notifications</h2>
-    <ul class="list" id="notifications"></ul>
-
-    <h2>Profile</h2>
-    <form id="profile-form">
-      <div class="field">
-        <label for="display-name">Display name</label>
-        <input type="text" id="display-name" maxlength="50" />
+      <div class="card gap-top">
+        <div id="feed"></div>
       </div>
-      <div class="field">
-        <label for="bio">Bio</label>
-        <input type="text" id="bio" maxlength="500" />
+    </section>
+
+    <!-- ================= FRIENDS ================= -->
+    <section id="tab-friends" role="tabpanel" hidden>
+      <div class="page-head"><h1>Friends</h1></div>
+      <div class="grid two">
+        <div class="stack">
+          <div class="card">
+            <h2>Find people</h2>
+            <form id="search-form" class="inline-form">
+              <input type="search" id="search-text" minlength="2" placeholder="Name or email" required />
+              <button type="submit" class="small primary">Search</button>
+            </form>
+            <ul class="list" id="search-results"></ul>
+            <h3>Or add by exact email</h3>
+            <form id="friend-form" class="inline-form">
+              <input type="email" id="friend-email" placeholder="friend@example.com" required />
+              <button type="submit" class="small">Send request</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Requests for you</h2>
+            <ul class="list" id="requests"></ul>
+            <h3>Requests you sent</h3>
+            <ul class="list" id="sent"></ul>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Your friends <span class="pill" id="friend-count">0</span></h2>
+          <ul class="list" id="friends"></ul>
+        </div>
       </div>
-      <button type="submit">Save profile</button>
-    </form>
+    </section>
+
+    <!-- ================= GOALS ================= -->
+    <section id="tab-goals" role="tabpanel" hidden>
+      <div class="page-head"><h1>Weekly goals</h1><p class="subtitle" id="week-range"></p></div>
+      <div class="grid">
+        <div class="card" id="goal-card-minutes"></div>
+        <div class="card" id="goal-card-workouts"></div>
+        <div class="card" id="goal-card-calories"></div>
+      </div>
+      <div class="card gap-top">
+        <h2>Last 8 weeks</h2>
+        <div id="goal-history"></div>
+      </div>
+    </section>
+
+    <!-- ================= ANALYTICS ================= -->
+    <section id="tab-analytics" role="tabpanel" hidden>
+      <div class="page-head">
+        <h1>Analytics</h1>
+        <div class="segmented" id="range" role="group" aria-label="Time range">
+          <button type="button" data-days="7" aria-pressed="false">7 days</button>
+          <button type="button" data-days="30" aria-pressed="true">30 days</button>
+          <button type="button" data-days="90" aria-pressed="false">90 days</button>
+          <button type="button" data-days="365" aria-pressed="false">1 year</button>
+        </div>
+      </div>
+      <div class="tiles" id="analytics-tiles"></div>
+      <div class="card">
+        <h2 id="series-title">Active minutes per day</h2>
+        <div class="chart-wrap" id="series-chart"></div>
+        <details class="table-view"><summary>Show as table</summary><div id="series-table"></div></details>
+      </div>
+      <div class="grid two gap-top">
+        <div class="card">
+          <h2>Minutes by workout type</h2>
+          <ul class="hbars" id="by-type"></ul>
+        </div>
+        <div class="card">
+          <h2>Minutes by weekday</h2>
+          <div class="chart-wrap" id="weekday-chart"></div>
+        </div>
+        <div class="card">
+          <h2>Minutes by category</h2>
+          <ul class="hbars" id="by-category"></ul>
+        </div>
+        <div class="card">
+          <h2>Records and social</h2>
+          <ul class="list" id="records"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section id="tab-profile" role="tabpanel" hidden>
+      <div class="page-head"><h1>Profile</h1></div>
+      <div class="grid two">
+        <div class="card">
+          <h2>Public profile</h2>
+          <form id="profile-form">
+            <div class="field">
+              <label for="display-name">Display name</label>
+              <input type="text" id="display-name" maxlength="50" />
+            </div>
+            <div class="field">
+              <label for="bio">Bio</label>
+              <textarea id="bio" maxlength="500"></textarea>
+            </div>
+            <button type="submit" class="primary">Save profile</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Change password</h2>
+          <form id="password-form">
+            <div class="field">
+              <label for="current-password">Current password</label>
+              <input type="password" id="current-password" autocomplete="current-password" required />
+            </div>
+            <div class="field">
+              <label for="new-password">New password</label>
+              <input type="password" id="new-password" autocomplete="new-password" minlength="8" maxlength="128" required />
+              <p class="hint">At least 8 characters, with a letter and a number.</p>
+            </div>
+            <div class="field">
+              <label for="new-password-2">Repeat new password</label>
+              <input type="password" id="new-password-2" autocomplete="new-password" required />
+            </div>
+            <button type="submit">Change password</button>
+          </form>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <!-- edit workout dialog -->
+  <div class="modal-backdrop" id="edit-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h2 id="edit-title">Edit workout</h2>
+      <form id="edit-form">
+        <div class="form-grid">
+          <div class="field"><label for="edit-type">Type</label><select id="edit-type" required></select></div>
+          <div class="field"><label for="edit-date">Date</label><input type="date" id="edit-date" required /></div>
+          <div class="field"><label for="edit-minutes">Minutes</label><input type="number" id="edit-minutes" min="1" max="1440" required /></div>
+          <div class="field"><label for="edit-calories">Calories</label><input type="number" id="edit-calories" min="0" max="20000" /></div>
+        </div>
+        <div class="field"><label for="edit-notes">Notes</label><input type="text" id="edit-notes" maxlength="500" /></div>
+        <button type="submit" class="primary">Save changes</button>
+        <button type="button" id="edit-cancel">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
   <script src="app.js"></script>
 </body>
 </html>

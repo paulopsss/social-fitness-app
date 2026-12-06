@@ -86,6 +86,11 @@ public class PostEntity {
         return comment;
     }
 
+    /** Removes a comment from this post; orphan removal deletes its row. */
+    public void removeComment(CommentEntity comment) {
+        comments.remove(comment);
+    }
+
     public Long getId() {
         return id;
     }

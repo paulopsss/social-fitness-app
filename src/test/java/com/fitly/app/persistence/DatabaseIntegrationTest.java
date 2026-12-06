@@ -64,7 +64,7 @@ class DatabaseIntegrationTest {
     @Test
     void migrationsRanInOrder() {
         assertEquals(List.of("V1__create_schema.sql", "V2__add_post_like_count.sql",
-                        "V3__reference_workout_types.sql", "R__seed_data.sql"),
+                        "V3__reference_workout_types.sql", "V4__notifications.sql", "R__seed_data.sql"),
                 jdbc.queryForList("SELECT \"script\" FROM \"flyway_schema_history\" "
                         + "WHERE \"success\" AND \"installed_rank\" > 0 ORDER BY \"installed_rank\"", String.class));
     }

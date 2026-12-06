@@ -32,7 +32,7 @@ class ProtectedPageTest {
 
         mockMvc.perform(post("/register")
                         .param("email", "new@example.com")
-                        .param("password", "secret")
+                        .param("password", "secret123")
                         .session(session))
                 .andExpect(redirectedUrl("/Main_page.html"));
 

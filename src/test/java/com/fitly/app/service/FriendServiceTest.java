@@ -27,6 +27,7 @@ class FriendServiceTest {
 
     @Mock private UserJpaRepository users;
     @Mock private FriendshipJpaRepository friendships;
+    @Mock private NotificationService notifications;
 
     private FriendService service;
     private UserEntity ann;
@@ -34,7 +35,7 @@ class FriendServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new FriendService(users, friendships);
+        service = new FriendService(users, friendships, notifications);
         ann = Fixtures.user(1L, "ann@x.com");
         ben = Fixtures.user(2L, "ben@x.com");
     }
@@ -57,11 +58,10 @@ class FriendServiceTest {
     }
 
     @Test
-    void anExistingRequestInEitherDirectionBlocksANewOne() {
+    void aRequestIAlreadySentBlocksANewOne() {
         when(users.findByEmail("ann@x.com")).thenReturn(Optional.of(ann));
         when(users.findByEmail("ben@x.com")).thenReturn(Optional.of(ben));
-        when(friendships.existsByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(1L, 2L, 2L, 1L))
-                .thenReturn(true);
+        when(friendships.findBetween(1L, 2L)).thenReturn(List.of(new FriendshipEntity(ann, ben)));
 
         assertThrows(IllegalArgumentException.class, () -> service.sendRequest("ann@x.com", "ben@x.com"));
 
@@ -69,13 +69,58 @@ class FriendServiceTest {
     }
 
     @Test
-    void aNewRequestIsSavedAsPending() {
+    void alreadyFriendsBlocksANewRequest() {
+        FriendshipEntity accepted = new FriendshipEntity(ben, ann);
+        accepted.respond(true);
+        when(users.findByEmail("ann@x.com")).thenReturn(Optional.of(ann));
+        when(users.findByEmail("ben@x.com")).thenReturn(Optional.of(ben));
+        when(friendships.findBetween(1L, 2L)).thenReturn(List.of(accepted));
+
+        assertThrows(IllegalArgumentException.class, () -> service.sendRequest("ann@x.com", "ben@x.com"));
+    }
+
+    @Test
+    void askingSomeoneWhoAlreadyAskedYouAcceptsTheirRequest() {
+        FriendshipEntity theirs = new FriendshipEntity(ben, ann);
+        when(users.findByEmail("ann@x.com")).thenReturn(Optional.of(ann));
+        when(users.findByEmail("ben@x.com")).thenReturn(Optional.of(ben));
+        when(friendships.findBetween(1L, 2L)).thenReturn(List.of(theirs));
+
+        assertEquals(FriendService.SendResult.ACCEPTED, service.sendRequest("ann@x.com", "ben@x.com"));
+
+        assertEquals(FriendshipStatus.ACCEPTED, theirs.getStatus());
+        verify(friendships, never()).save(any());
+        verify(notifications).notify(any(UserEntity.class), any(), any());
+    }
+
+    @Test
+    void aDeclinedRequestCanBeSentAgain() {
+        FriendshipEntity declined = new FriendshipEntity(ann, ben);
+        declined.respond(false);
+        when(users.findByEmail("ann@x.com")).thenReturn(Optional.of(ann));
+        when(users.findByEmail("ben@x.com")).thenReturn(Optional.of(ben));
+        when(friendships.findBetween(1L, 2L)).thenReturn(List.of(declined));
+
+        assertEquals(FriendService.SendResult.SENT, service.sendRequest("ann@x.com", "ben@x.com"));
+
+        verify(friendships).delete(declined);
+        verify(friendships).save(any(FriendshipEntity.class));
+    }
+
+    @Test
+    void aNewRequestIsSavedAsPendingAndTheOtherPersonIsTold() {
         when(users.findByEmail("ann@x.com")).thenReturn(Optional.of(ann));
         when(users.findByEmail("ben@x.com")).thenReturn(Optional.of(ben));
 
-        service.sendRequest("ann@x.com", "  ben@x.com ");
+        service.sendRequest("ann@x.com", "  BEN@x.com ");
 
         verify(friendships).save(any(FriendshipEntity.class));
+        verify(notifications).notify(ben, "ann@x.com sent you a friend request", "friends");
+    }
+
+    @Test
+    void searchNeedsTwoCharacters() {
+        assertThrows(IllegalArgumentException.class, () -> service.search("ann@x.com", " a "));
     }
 
     @Test

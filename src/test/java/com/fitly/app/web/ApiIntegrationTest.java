@@ -40,7 +40,7 @@ class ApiIntegrationTest {
     /** Registers a new account through the real endpoint and returns its logged in session. */
     private MockHttpSession login(String email) throws Exception {
         MockHttpSession session = new MockHttpSession();
-        mvc.perform(post("/register").param("email", email).param("password", "secret1").session(session));
+        mvc.perform(post("/register").param("email", email).param("password", "secret123").session(session));
         return session;
     }
 
@@ -249,6 +249,6 @@ class ApiIntegrationTest {
         logRunning(me, 25);
 
         mvc.perform(get("/api/notifications").session(me))
-                .andExpect(jsonPath("$", hasItem("Workout logged: Running, 25 min")));
+                .andExpect(jsonPath("$[*].message", hasItem("Workout logged: Running, 25 min")));
     }
 }

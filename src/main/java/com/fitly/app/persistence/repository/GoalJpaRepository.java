@@ -10,4 +10,7 @@ public interface GoalJpaRepository extends JpaRepository<GoalEntity, Long> {
 
     /** Uses index ix_goals_user_status. */
     List<GoalEntity> findByUserIdAndStatus(Long userId, GoalStatus status);
+
+    /** Every goal the user ever set, oldest first. Used for the week by week history. */
+    List<GoalEntity> findByUserIdOrderByIdAsc(Long userId);
 }
